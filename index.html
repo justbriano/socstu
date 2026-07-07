@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primary 3 Social Studies Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 font-sans">
+  
+  <div id="app"></div>
+
+  <script>
+    // State Variables
+    let state = {
+      currentQuestion: 0,
+      score: 0,
+      showResults: false,
+      selectedOption: null,
+      isAnswered: false
+    };
+
+    // The 40 questions extracted directly from the provided Primary 3 Social Studies PDF
+    const questions = [
+      // Topic: Food and Cash Crops
+      {
+        question: "What are food crops?",
+        options: [
+          { text: "Crops cultivated to be sold for money", isCorrect: false, explanation: "Incorrect. Crops sold for money are called cash crops." },
+          { text: "Crops that are grown for consumption", isCorrect: true, explanation: "" },
+          { text: "Natural treasures found underneath the earth", isCorrect: false, explanation: "Incorrect. Natural treasures under the earth are mineral resources." },
+          { text: "Money used by a country", isCorrect: false, explanation: "Incorrect. The money used by a country is its currency." }
+        ]
+      },
+      {
+        question: "Which of the following is an example of a food crop?",
+        options: [
+          { text: "Rubber", isCorrect: false, explanation: "Incorrect. Rubber is a cash crop sold for money." },
+          { text: "Timber", isCorrect: false, explanation: "Incorrect. Timber is a cash crop." },
+          { text: "Yam", isCorrect: true, explanation: "" },
+          { text: "Cotton", isCorrect: false, explanation: "Incorrect. Cotton is a cash crop used for textiles." }
+        ]
+      },
+      {
+        question: "What are cash crops?",
+        options: [
+          { text: "Crops that are grown for consumption", isCorrect: false, explanation: "Incorrect. Crops grown to be eaten are food crops." },
+          { text: "Crops that are cultivated to be sold for money", isCorrect: true, explanation: "" },
+          { text: "Crops that only grow in the dry season", isCorrect: false, explanation: "Incorrect. The notes specifically define them as crops sold for money." },
+          { text: "Crops that cannot be planted in West Africa", isCorrect: false, explanation: "Incorrect. West Africa is very rich in cash crops." }
+        ]
+      },
+      {
+        question: "Which of the following is a cash crop?",
+        options: [
+          { text: "Cocoa", isCorrect: true, explanation: "" },
+          { text: "Cabbage", isCorrect: false, explanation: "Incorrect. Cabbage is a food crop grown to be eaten." },
+          { text: "Onion", isCorrect: false, explanation: "Incorrect. Onion is a food crop." },
+          { text: "Tomato", isCorrect: false, explanation: "Incorrect. Tomato is a food crop." }
+        ]
+      },
+      {
+        question: "Cassava, rice, and beans are examples of what type of crop?",
+        options: [
+          { text: "Mineral crops", isCorrect: false, explanation: "Incorrect. There is no such thing as mineral crops; minerals are found under the earth." },
+          { text: "Cash crops", isCorrect: false, explanation: "Incorrect. While they can be sold, they are primarily grown for consumption, making them food crops." },
+          { text: "Food crops", isCorrect: true, explanation: "" },
+          { text: "Export crops", isCorrect: false, explanation: "Incorrect. According to your notes, they are classified as food crops." }
+        ]
+      },
+      {
+        question: "Palm produce, cashew nuts, and groundnuts are examples of:",
+        options: [
+          { text: "Food crops", isCorrect: false, explanation: "Incorrect. These are cultivated mainly to be sold for money." },
+          { text: "Cash crops", isCorrect: true, explanation: "" },
+          { text: "Mineral resources", isCorrect: false, explanation: "Incorrect. These grow on trees/plants, they are not found underneath the earth." },
+          { text: "Imported goods", isCorrect: false, explanation: "Incorrect. These are grown right here in West Africa." }
+        ]
+      },
+
+      // Topic: Mineral Resources
+      {
+        question: "What are mineral resources?",
+        options: [
+          { text: "Crops grown for money", isCorrect: false, explanation: "Incorrect. Crops grown for money are cash crops." },
+          { text: "Animals reared for meat", isCorrect: false, explanation: "Incorrect. Mineral resources are not living things." },
+          { text: "Natural treasures found underneath the earth", isCorrect: true, explanation: "" },
+          { text: "The money a country uses", isCorrect: false, explanation: "Incorrect. The money a country uses is called its currency." }
+        ]
+      },
+      {
+        question: "Which of these is a mineral resource?",
+        options: [
+          { text: "Crude oil", isCorrect: true, explanation: "" },
+          { text: "Timber", isCorrect: false, explanation: "Incorrect. Timber comes from trees, making it a cash crop." },
+          { text: "Rubber", isCorrect: false, explanation: "Incorrect. Rubber comes from a tree, so it is a cash crop." },
+          { text: "Plantain", isCorrect: false, explanation: "Incorrect. Plantain is a food crop." }
+        ]
+      },
+      {
+        question: "Mineral resources can be used to produce goods such as:",
+        options: [
+          { text: "Tomatoes and onions", isCorrect: false, explanation: "Incorrect. Tomatoes and onions are food crops grown by farmers." },
+          { text: "Petroleum products and cement", isCorrect: true, explanation: "" },
+          { text: "Cotton and textiles", isCorrect: false, explanation: "Incorrect. Cotton is a cash crop." },
+          { text: "Cashew nuts and rubber", isCorrect: false, explanation: "Incorrect. These are cash crops from plants." }
+        ]
+      },
+      {
+        question: "Which of the following is NOT a mineral resource?",
+        options: [
+          { text: "Columbite", isCorrect: false, explanation: "Incorrect. Columbite is a mineral resource." },
+          { text: "Diamond", isCorrect: false, explanation: "Incorrect. Diamond is a natural treasure found under the earth." },
+          { text: "Salt", isCorrect: false, explanation: "Incorrect. Salt is classified as a mineral resource." },
+          { text: "Cocoa", isCorrect: true, explanation: "" }
+        ]
+      },
+
+      // Topic: Countries and their Resources
+      {
+        question: "According to the notes, which country produces Uranium Ore?",
+        options: [
+          { text: "Nigeria", isCorrect: false, explanation: "Incorrect. Nigeria produces Petroleum, Cocoa, and Rubber." },
+          { text: "Niger", isCorrect: true, explanation: "" },
+          { text: "Ghana", isCorrect: false, explanation: "Incorrect. Ghana is known for Cocoa, Timber, Bauxite, Gold, and Manganese." },
+          { text: "Mali", isCorrect: false, explanation: "Incorrect. Mali produces Cotton, Gold, and Cattle." }
+        ]
+      },
+      {
+        question: "Which of these cash crops is Ghana well known for producing?",
+        options: [
+          { text: "Groundnuts", isCorrect: false, explanation: "Incorrect. Senegal is known for groundnuts." },
+          { text: "Cocoa", isCorrect: true, explanation: "" },
+          { text: "Uranium", isCorrect: false, explanation: "Incorrect. Uranium is a mineral produced by Niger, not a cash crop." },
+          { text: "Peanuts", isCorrect: false, explanation: "Incorrect. The Gambia and Guinea Bissau are known for peanuts." }
+        ]
+      },
+      {
+        question: "Which three major resources does Nigeria produce according to the table?",
+        options: [
+          { text: "Cotton, Gold, Cattle", isCorrect: false, explanation: "Incorrect. This is what Mali produces." },
+          { text: "Petroleum, Cocoa, Rubber", isCorrect: true, explanation: "" },
+          { text: "Diamonds, Cocoa, Coffee", isCorrect: false, explanation: "Incorrect. This is what Sierra Leone produces." },
+          { text: "Iron Ore, Gold, Fish", isCorrect: false, explanation: "Incorrect. This is what Mauritania produces." }
+        ]
+      },
+      {
+        question: "Which country produces Groundnuts, Petroleum Products, and Phosphates?",
+        options: [
+          { text: "Senegal", isCorrect: true, explanation: "" },
+          { text: "Chad", isCorrect: false, explanation: "Incorrect. Chad produces Cotton, Cattle, and Textile." },
+          { text: "Togo", isCorrect: false, explanation: "Incorrect. Togo produces Cotton, Coffee, and Cocoa." },
+          { text: "Liberia", isCorrect: false, explanation: "Incorrect. Liberia produces Diamonds, Iron Ore, Rubber, Timber, Coffee, and Cocoa." }
+        ]
+      },
+      {
+        question: "Cote D'Ivoire is known for producing:",
+        options: [
+          { text: "Cocoa, Coffee, Timber, Petroleum", isCorrect: true, explanation: "" },
+          { text: "Uranium and Salt", isCorrect: false, explanation: "Incorrect. Niger produces Uranium." },
+          { text: "Fuel, Bananas, Hides", isCorrect: false, explanation: "Incorrect. Cape Verde produces these." },
+          { text: "Peanuts and Fish", isCorrect: false, explanation: "Incorrect. The Gambia produces peanuts and fish." }
+        ]
+      },
+
+      // Topic: Currencies
+      {
+        question: "What do we call the money a country uses?",
+        options: [
+          { text: "Cash crop", isCorrect: false, explanation: "Incorrect. A cash crop is a plant grown to be sold." },
+          { text: "Mineral resource", isCorrect: false, explanation: "Incorrect. A mineral resource is a natural treasure from the earth." },
+          { text: "Currency", isCorrect: true, explanation: "" },
+          { text: "Capital", isCorrect: false, explanation: "Incorrect. Capital is a city where the government is, not the money itself." }
+        ]
+      },
+      {
+        question: "What is the currency used in Nigeria?",
+        options: [
+          { text: "Dollar", isCorrect: false, explanation: "Incorrect. The United States uses the Dollar." },
+          { text: "CFA Franc", isCorrect: false, explanation: "Incorrect. Many other West African countries use CFA Franc, but not Nigeria." },
+          { text: "Naira", isCorrect: true, explanation: "" },
+          { text: "Cedi", isCorrect: false, explanation: "Incorrect. Ghana uses the Cedi." }
+        ]
+      },
+      {
+        question: "How many West African countries use the CFA franc according to the notes?",
+        options: [
+          { text: "Twelve", isCorrect: false, explanation: "Incorrect. Twelve is the number of current ECOWAS members." },
+          { text: "Eight", isCorrect: true, explanation: "" },
+          { text: "Fifteen", isCorrect: false, explanation: "Incorrect. Fifteen was the number of countries that originally founded ECOWAS." },
+          { text: "Ten", isCorrect: false, explanation: "Incorrect. Only eight countries use the CFA franc." }
+        ]
+      },
+      {
+        question: "Which of the following countries uses the CFA Franc?",
+        options: [
+          { text: "Ghana", isCorrect: false, explanation: "Incorrect. Ghana uses the Cedi." },
+          { text: "The Gambia", isCorrect: false, explanation: "Incorrect. The Gambia uses the Dalasi." },
+          { text: "Benin Republic", isCorrect: true, explanation: "" },
+          { text: "Liberia", isCorrect: false, explanation: "Incorrect. Liberia uses the Liberian Dollar." }
+        ]
+      },
+      {
+        question: "What is the currency of Ghana?",
+        options: [
+          { text: "Dalasi", isCorrect: false, explanation: "Incorrect. Dalasi is used by The Gambia." },
+          { text: "Cedi", isCorrect: true, explanation: "" },
+          { text: "Leone", isCorrect: false, explanation: "Incorrect. Leone is used by Sierra Leone." },
+          { text: "Ouguiya", isCorrect: false, explanation: "Incorrect. Ouguiya is used by Mauritania." }
+        ]
+      },
+      {
+        question: "Which country uses the Dalasi?",
+        options: [
+          { text: "The Gambia", isCorrect: true, explanation: "" },
+          { text: "Guinea", isCorrect: false, explanation: "Incorrect. Guinea uses the Guinea Franc." },
+          { text: "Cape Verde", isCorrect: false, explanation: "Incorrect. Cape Verde uses the Cape Verde Escudo." },
+          { text: "Senegal", isCorrect: false, explanation: "Incorrect. Senegal uses the CFA Franc." }
+        ]
+      },
+      {
+        question: "Sierra Leone uses which currency?",
+        options: [
+          { text: "CFA Franc", isCorrect: false, explanation: "Incorrect. They have their own currency." },
+          { text: "Naira", isCorrect: false, explanation: "Incorrect. Naira is Nigeria's currency." },
+          { text: "Leone", isCorrect: true, explanation: "" },
+          { text: "Dollar", isCorrect: false, explanation: "Incorrect. The US and Liberia use dollars." }
+        ]
+      },
+      {
+        question: "What is the symbol for the Nigerian Naira?",
+        options: [
+          { text: "$", isCorrect: false, explanation: "Incorrect. This is the symbol for the Dollar." },
+          { text: "£", isCorrect: false, explanation: "Incorrect. This is the symbol for the British Pound." },
+          { text: "N", isCorrect: true, explanation: "" },
+          { text: "¥", isCorrect: false, explanation: "Incorrect. This is the symbol for the Yuan or Yen." }
+        ]
+      },
+      {
+        question: "Which of these major currencies is used in the United Kingdom?",
+        options: [
+          { text: "Yuan", isCorrect: false, explanation: "Incorrect. The Yuan is used in China." },
+          { text: "Yen", isCorrect: false, explanation: "Incorrect. The Yen is used in Japan." },
+          { text: "Pound", isCorrect: true, explanation: "" },
+          { text: "Dollar", isCorrect: false, explanation: "Incorrect. The Dollar is used in the United States." }
+        ]
+      },
+      {
+        question: "The Yuan is the currency of which country?",
+        options: [
+          { text: "Japan", isCorrect: false, explanation: "Incorrect. Japan uses the Yen." },
+          { text: "China", isCorrect: true, explanation: "" },
+          { text: "United Kingdom", isCorrect: false, explanation: "Incorrect. The UK uses the Pound." },
+          { text: "Liberia", isCorrect: false, explanation: "Incorrect. Liberia uses the Liberian Dollar." }
+        ]
+      },
+
+      // Topic: ECOWAS
+      {
+        question: "What does ECOWAS stand for?",
+        options: [
+          { text: "Economic Community of West African States", isCorrect: true, explanation: "" },
+          { text: "Export Crops of West African States", isCorrect: false, explanation: "Incorrect. The 'E' stands for Economic and 'C' for Community." },
+          { text: "European Community of West Africa", isCorrect: false, explanation: "Incorrect. It is a West African group, not European." },
+          { text: "Education Center of West African States", isCorrect: false, explanation: "Incorrect. It focuses on the economy and unity, meaning 'Economic Community'." }
+        ]
+      },
+      {
+        question: "When was ECOWAS founded?",
+        options: [
+          { text: "May 28, 1975", isCorrect: true, explanation: "" },
+          { text: "January 2025", isCorrect: false, explanation: "Incorrect. January 2025 is when three countries withdrew." },
+          { text: "May 21, 2028", isCorrect: false, explanation: "Incorrect. This date is just a date written in your notes." },
+          { text: "June 4, 2026", isCorrect: false, explanation: "Incorrect. This was the date your lesson was taught." }
+        ]
+      },
+      {
+        question: "Where is the headquarters of ECOWAS?",
+        options: [
+          { text: "Accra, Ghana", isCorrect: false, explanation: "Incorrect. Accra is the capital of Ghana, but not the headquarters of ECOWAS." },
+          { text: "Lagos, Nigeria", isCorrect: false, explanation: "Incorrect. The treaty was signed in Lagos, but the headquarters is elsewhere." },
+          { text: "Abuja, Nigeria", isCorrect: true, explanation: "" },
+          { text: "Porto-Novo, Benin", isCorrect: false, explanation: "Incorrect. It is located in Nigeria's capital." }
+        ]
+      },
+      {
+        question: "How many West African countries originally signed the Treaty of Lagos to form ECOWAS?",
+        options: [
+          { text: "Twelve", isCorrect: false, explanation: "Incorrect. Twelve is the number of member countries today." },
+          { text: "Fifteen", isCorrect: true, explanation: "" },
+          { text: "Eight", isCorrect: false, explanation: "Incorrect. Eight is the number of countries that use the CFA Franc." },
+          { text: "Three", isCorrect: false, explanation: "Incorrect. Three is the number of countries that recently withdrew." }
+        ]
+      },
+      {
+        question: "Which of the following is an aim of ECOWAS?",
+        options: [
+          { text: "To cause fights among West African countries", isCorrect: false, explanation: "Incorrect. ECOWAS aims to promote peace, not fights." },
+          { text: "To promote peace and unity among West African countries", isCorrect: true, explanation: "" },
+          { text: "To stop countries from trading with each other", isCorrect: false, explanation: "Incorrect. ECOWAS encourages trade and economic growth." },
+          { text: "To make sure standard of living is poor", isCorrect: false, explanation: "Incorrect. They aim to improve the standard of living." }
+        ]
+      },
+      {
+        question: "Which country left ECOWAS in the year 2000?",
+        options: [
+          { text: "Nigeria", isCorrect: false, explanation: "Incorrect. Nigeria is still a member and hosts the headquarters." },
+          { text: "Ghana", isCorrect: false, explanation: "Incorrect. Ghana is still a very active member." },
+          { text: "Mauritania", isCorrect: true, explanation: "" },
+          { text: "Mali", isCorrect: false, explanation: "Incorrect. Mali withdrew recently in January 2025, not 2000." }
+        ]
+      },
+      {
+        question: "Which of these three countries withdrew from ECOWAS in January 2025?",
+        options: [
+          { text: "Nigeria, Ghana, Senegal", isCorrect: false, explanation: "Incorrect. These countries are still members." },
+          { text: "Burkina Faso, Mali, and Niger", isCorrect: true, explanation: "" },
+          { text: "Liberia, Togo, Benin", isCorrect: false, explanation: "Incorrect. These countries are still members." },
+          { text: "Cape Verde, The Gambia, Guinea", isCorrect: false, explanation: "Incorrect. These countries are still members." }
+        ]
+      },
+      {
+        question: "Today, how many member countries are in ECOWAS?",
+        options: [
+          { text: "Fifteen", isCorrect: false, explanation: "Incorrect. It started with 15, but some left." },
+          { text: "Twelve", isCorrect: true, explanation: "" },
+          { text: "Ten", isCorrect: false, explanation: "Incorrect. There are exactly 12 members left today." },
+          { text: "Eight", isCorrect: false, explanation: "Incorrect. Eight is the number of countries that use the CFA Franc." }
+        ]
+      },
+      {
+        question: "Which of these is NOT an aim of ECOWAS?",
+        options: [
+          { text: "To encourage trade and economic growth", isCorrect: false, explanation: "Incorrect. This is one of their main aims." },
+          { text: "To work together in education, health and security", isCorrect: false, explanation: "Incorrect. This is written in the notes as one of their aims." },
+          { text: "To make member countries stop using their currencies", isCorrect: true, explanation: "" },
+          { text: "To improve transportation and communication", isCorrect: false, explanation: "Incorrect. Improving transport and communication is a key aim." }
+        ]
+      },
+      {
+        question: "According to your classwork, what is the capital of Ghana?",
+        options: [
+          { text: "Abuja", isCorrect: false, explanation: "Incorrect. Abuja is the capital of Nigeria." },
+          { text: "Lagos", isCorrect: false, explanation: "Incorrect. Lagos is a city in Nigeria." },
+          { text: "Accra", isCorrect: true, explanation: "" },
+          { text: "Dalasi", isCorrect: false, explanation: "Incorrect. Dalasi is a currency, not a capital." }
+        ]
+      },
+      {
+        question: "According to your classwork, what is a benefit of Nigeria being a member of ECOWAS?",
+        options: [
+          { text: "Nigeria gets to change its currency to CFA Franc", isCorrect: false, explanation: "Incorrect. Nigeria still uses the Naira." },
+          { text: "It improves the lives of people in Nigeria", isCorrect: true, explanation: "" },
+          { text: "Nigeria gets to fight other countries", isCorrect: false, explanation: "Incorrect. ECOWAS promotes peace." },
+          { text: "Nigeria takes all the mineral resources of other countries", isCorrect: false, explanation: "Incorrect. ECOWAS promotes fair trade, not stealing resources." }
+        ]
+      },
+      {
+        question: "What are materials that can be used to meet human needs called?",
+        options: [
+          { text: "Currencies", isCorrect: false, explanation: "Incorrect. Currencies are specifically money used for trading." },
+          { text: "Resources", isCorrect: true, explanation: "" },
+          { text: "Treaties", isCorrect: false, explanation: "Incorrect. A treaty is an agreement between countries." },
+          { text: "Headquarters", isCorrect: false, explanation: "Incorrect. A headquarters is a main office building." }
+        ]
+      },
+      {
+        question: "Which of these is an example of a human need that mineral resources can help with?",
+        options: [
+          { text: "Eating yam for lunch", isCorrect: false, explanation: "Incorrect. Yam is a food crop, not a mineral resource." },
+          { text: "Using petroleum products like fuel", isCorrect: true, explanation: "" },
+          { text: "Drinking cocoa", isCorrect: false, explanation: "Incorrect. Cocoa is a cash crop, not a mineral." },
+          { text: "Wearing cotton clothes", isCorrect: false, explanation: "Incorrect. Cotton is a cash crop." }
+        ]
+      },
+      {
+        question: "Which country is listed as using the Ouguiya as its currency?",
+        options: [
+          { text: "Mali", isCorrect: false, explanation: "Incorrect. Mali uses the CFA Franc." },
+          { text: "Niger", isCorrect: false, explanation: "Incorrect. Niger uses the CFA Franc." },
+          { text: "Mauritania", isCorrect: true, explanation: "" },
+          { text: "Togo", isCorrect: false, explanation: "Incorrect. Togo uses the CFA Franc." }
+        ]
+      },
+      {
+        question: "The Treaty of Lagos, which founded ECOWAS, was signed in which country?",
+        options: [
+          { text: "Ghana", isCorrect: false, explanation: "Incorrect. It was signed in Lagos, which is in Nigeria." },
+          { text: "Senegal", isCorrect: false, explanation: "Incorrect. It was signed in Nigeria." },
+          { text: "Nigeria", isCorrect: true, explanation: "" },
+          { text: "Cote D'Ivoire", isCorrect: false, explanation: "Incorrect. It was signed in Nigeria." }
+        ]
+      }
+    ];
+
+    // Global Functions for Event Listeners
+    window.handleOptionClick = (index) => {
+      if (!state.isAnswered) {
+        state.selectedOption = index;
+        render();
+      }
+    };
+
+    window.handleCheckAnswer = () => {
+      if (state.selectedOption === null) return;
+      state.isAnswered = true;
+      
+      if (questions[state.currentQuestion].options[state.selectedOption].isCorrect) {
+        state.score += 1;
+      }
+      render();
+    };
+
+    window.handleNextQuestion = () => {
+      if (state.currentQuestion < questions.length - 1) {
+        state.currentQuestion += 1;
+        state.selectedOption = null;
+        state.isAnswered = false;
+      } else {
+        state.showResults = true;
+      }
+      render();
+    };
+
+    window.resetQuiz = () => {
+      state.currentQuestion = 0;
+      state.score = 0;
+      state.showResults = false;
+      state.selectedOption = null;
+      state.isAnswered = false;
+      render();
+    };
+
+    // Render Logic
+    function render() {
+      const appDiv = document.getElementById('app');
+      
+      if (state.showResults) {
+        let resultMessage = "";
+        let resultColor = "";
+        
+        if (state.score === questions.length) {
+          resultMessage = "Perfect score! You are a Social Studies champion! 🏆";
+          resultColor = "text-green-600";
+        } else if (state.score > questions.length / 2) {
+          resultMessage = "Great job! You know your notes very well! 🌟";
+          resultColor = "text-blue-600";
+        } else {
+          resultMessage = "Good try! Review your notes and try again! 📚";
+          resultColor = "text-orange-500";
+        }
+
+        appDiv.innerHTML = `
+          <div class="min-h-screen bg-blue-50 py-10 px-4 flex items-center justify-center">
+            <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+              <h2 class="text-3xl font-bold text-blue-800 mb-6">Quiz Completed! 🎉</h2>
+              <div class="mb-8">
+                <p class="text-xl text-gray-600 mb-2">You scored</p>
+                <p class="text-5xl font-black text-blue-600">${state.score} <span class="text-2xl text-gray-400">/ ${questions.length}</span></p>
+              </div>
+              
+              <p class="${resultColor} font-semibold mb-6">${resultMessage}</p>
+
+              <button 
+                onclick="window.resetQuiz()"
+                class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors"
+              >
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                Take Quiz Again
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const q = questions[state.currentQuestion];
+        const progressPercentage = ((state.currentQuestion) / questions.length) * 100;
+
+        let optionsHtml = '';
+        q.options.forEach((option, index) => {
+          let buttonStyle = "bg-white border-slate-200 text-slate-700 hover:border-blue-400 hover:bg-blue-50";
+          
+          if (state.isAnswered) {
+            if (option.isCorrect) {
+              buttonStyle = "bg-green-50 border-green-500 text-green-800 font-medium";
+            } else if (state.selectedOption === index) {
+              buttonStyle = "bg-red-50 border-red-500 text-red-800";
+            } else {
+              buttonStyle = "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+            }
+          } else if (state.selectedOption === index) {
+            buttonStyle = "bg-blue-50 border-blue-500 text-blue-800 ring-2 ring-blue-200";
+          }
+
+          let iconHtml = '';
+          if (state.isAnswered && option.isCorrect) {
+            iconHtml = '<i data-lucide="check-circle-2" class="text-green-500 w-6 h-6"></i>';
+          } else if (state.isAnswered && !option.isCorrect && state.selectedOption === index) {
+            iconHtml = '<i data-lucide="x-circle" class="text-red-500 w-6 h-6"></i>';
+          }
+
+          let explanationHtml = '';
+          if (state.isAnswered && !option.isCorrect && state.selectedOption === index) {
+            explanationHtml = `
+              <div class="mt-2 p-3 bg-red-100/50 text-red-700 text-sm rounded-lg border border-red-100 flex items-start gap-2">
+                <span class="font-bold">Correction:</span> ${option.explanation}
+              </div>
+            `;
+          }
+
+          optionsHtml += `
+            <div class="flex flex-col">
+              <button
+                onclick="window.handleOptionClick(${index})"
+                ${state.isAnswered ? 'disabled' : ''}
+                class="w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex justify-between items-center ${buttonStyle}"
+              >
+                <span class="text-lg">${option.text}</span>
+                ${iconHtml}
+              </button>
+              ${explanationHtml}
+            </div>
+          `;
+        });
+
+        let actionButtonHtml = '';
+        if (!state.isAnswered) {
+          const btnClasses = state.selectedOption !== null 
+            ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md' 
+            : 'bg-slate-200 text-slate-400 cursor-not-allowed';
+            
+          actionButtonHtml = `
+            <button
+              onclick="window.handleCheckAnswer()"
+              ${state.selectedOption === null ? 'disabled' : ''}
+              class="px-8 py-4 rounded-xl font-bold text-lg transition-all ${btnClasses}"
+            >
+              Check Answer
+            </button>
+          `;
+        } else {
+          actionButtonHtml = `
+            <button
+              onclick="window.handleNextQuestion()"
+              class="px-8 py-4 bg-green-600 text-white hover:bg-green-700 rounded-xl font-bold text-lg flex items-center gap-2 shadow-md transition-all"
+            >
+              ${state.currentQuestion === questions.length - 1 ? 'Finish Quiz' : 'Next Question'}
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          `;
+        }
+
+        appDiv.innerHTML = `
+          <div class="min-h-screen py-8 px-4 flex flex-col items-center">
+            <div class="max-w-2xl w-full">
+              
+              <!-- Header & Progress -->
+              <div class="mb-6">
+                <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-4 text-center">Primary 3 Social Studies</h1>
+                <div class="flex justify-between text-sm font-semibold text-slate-500 mb-2 px-1">
+                  <span>Question ${state.currentQuestion + 1} of ${questions.length}</span>
+                  <span>Score: ${state.score}</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3">
+                  <div 
+                    class="bg-blue-500 h-3 rounded-full transition-all duration-500 ease-out" 
+                    style="width: ${progressPercentage}%"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Question Card -->
+              <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 mb-6">
+                <h2 class="text-xl md:text-2xl font-semibold text-slate-800 mb-6">
+                  ${q.question}
+                </h2>
+                <div class="space-y-3">
+                  ${optionsHtml}
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <div class="flex justify-end">
+                ${actionButtonHtml}
+              </div>
+
+            </div>
+          </div>
+        `;
+      }
+
+      // Re-initialize Lucide Icons for the newly generated DOM elements
+      lucide.createIcons();
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
